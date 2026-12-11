@@ -42,7 +42,7 @@ Clash 基础配置默认关闭局域网访问，混合端口为 `7890`。升级�
 | --- | --- |
 | `src/index.js` | 组装 Hono 应用，供本地开发服务和 Vercel 加载。 |
 | `src/api/` | 入口校验、管理 API、管理页响应和订阅下载响应。 |
-| `src/admin/` | 管理页的 HTML、样式和浏览器脚本。 |
+| `src/admin/` | 可直接编辑的管理页 `index.html`、`styles.css` 和 `script.js`。访问管理页时由 HTTP 返回这三个静态文件。 |
 | `src/clash/` | 规则和策略组的查询、验证、导入、排序与更新。 |
 | `src/subscription/` | 订阅设置、上游订阅获取、节点命名和 Clash YAML 生成。 |
 | `src/database/` | libSQL 连接、事务、数据库初始化和入口令牌。 |

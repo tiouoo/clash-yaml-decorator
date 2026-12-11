@@ -1,17 +1,11 @@
-import { adminScript } from './script.js';
-import { adminStyles } from './styles.js';
-
-export function adminHtml(nonce) {
-  return String.raw`<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>代理装饰配置</title>
-<style nonce="${nonce}">
-${adminStyles}
-</style>
+<link rel="stylesheet" href="__ASSET_BASE__/admin.css">
 </head>
 <body>
 <main class="proxy-page" aria-label="代理装饰配置">
@@ -91,8 +85,6 @@ ${adminStyles}
   <div class="footer"><button type="button" data-close="settingsDialog">取消</button><button type="submit" class="primary">保存</button></div>
 </form></dialog>
 <div id="notice" class="notice" role="alert" hidden></div>
-<script nonce="${nonce}">
-${adminScript}</script>
+<script src="__ASSET_BASE__/admin.js"></script>
 </body>
-</html>`;
-}
+</html>

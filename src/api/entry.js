@@ -2,11 +2,11 @@ import { timingSafeEqual } from 'node:crypto';
 import { readPaths } from '../database/entries.js';
 import { HttpError } from '../shared/http-error.js';
 import { buildSubscription } from '../subscription/build.js';
-import { adminPage } from './admin-page.js';
+import { adminAsset, adminPage } from './admin-page.js';
 import { handleAdminApi } from './admin.js';
 import { respond } from './responses.js';
 
-const entryPath = /^\/([A-Za-z0-9_-]+)(?:\/api\/([a-z0-9/-]+))?\/?$/;
+const entryPath = /^\/([A-Za-z0-9_-]+)(?:\/api\/([a-z0-9/.-]+)|\/_assets\/(admin\.js|admin\.css))?\/?$/;
 
 function sameToken(a, b) {
   const left = Buffer.from(a);
@@ -20,7 +20,7 @@ export async function handleEntry(c, { env, database, fetchUpstream }) {
   const match = entryPath.exec(url.pathname);
   if (!match) return c.notFound();
 
-  const [, token, route] = match;
+    const [, token, route, asset] = match;
   let client;
   try {
     let paths;
@@ -31,13 +31,14 @@ export async function handleEntry(c, { env, database, fetchUpstream }) {
       throw new HttpError(503, '数据库暂不可用，请检查连接和初始化状态');
     }
     const admin = sameToken(token, paths.admin);
+    if (admin && asset) return adminAsset(asset === 'admin.js' ? 'js' : 'css');
     if (route) {
       if (!admin) throw new HttpError(404, 'Not Found');
       return await handleAdminApi(client, paths, route, request, url.origin, fetchUpstream);
     }
     if (!admin && !sameToken(token, paths.proxy)) throw new HttpError(404, 'Not Found');
     if (!['GET', 'HEAD'].includes(request.method)) throw new HttpError(405, '不支持的请求方式');
-    if (admin) return adminPage();
+    if (admin) return adminPage(token);
 
     const { yaml, headers, fileName } = await buildSubscription(client, fetchUpstream);
     return respond(yaml, 200, { ...headers,

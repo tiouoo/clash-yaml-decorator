@@ -1,4 +1,4 @@
-export const adminScript = String.raw`const $ = (id) => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
 const apiBase = location.pathname.replace(/\/+$/, '') + '/api/';
 let state = { rules: [], groups: [], links: {}, meta: { pageSize: 50, ruleTypes: [] } };
 let page = 1, busy = false, noticeTimer;
@@ -286,4 +286,3 @@ $('groupForm').addEventListener('submit', (event) => {
 });
 for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('cancel', (event) => { if (busy) event.preventDefault(); });
 perform(refresh);
-`;

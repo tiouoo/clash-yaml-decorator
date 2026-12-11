@@ -14,6 +14,7 @@ export function createApp({ env = process.env, database = connect, fetchUpstream
   const entry = (c) => handleEntry(c, { env, database, fetchUpstream });
   app.all('/:token', entry);
   app.all('/:token/api/*', entry);
+  app.all('/:token/_assets/*', entry);
   return app;
 }
 
