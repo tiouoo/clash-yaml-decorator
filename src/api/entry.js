@@ -20,7 +20,11 @@ export async function handleEntry(c, { env, database, fetchUpstream }) {
   const match = entryPath.exec(url.pathname);
   if (!match) return c.notFound();
 
-    const [, token, route, asset] = match;
+    const [, token, pathRoute, pathAsset] = match;
+  const route = pathRoute || url.searchParams.get('api');
+  const asset = pathAsset || url.searchParams.get('asset');
+  if (route !== null && !/^[a-z0-9/.-]+$/.test(route)) return c.notFound();
+  if (asset !== null && !['admin.js', 'admin.css'].includes(asset)) return c.notFound();
   let client;
   try {
     let paths;

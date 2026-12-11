@@ -1,5 +1,4 @@
 const $ = (id) => document.getElementById(id);
-const apiBase = location.pathname.replace(/\/+$/, '') + '/api/';
 let state = { rules: [], groups: [], links: {}, meta: { pageSize: 50, ruleTypes: [] } };
 let page = 1, busy = false, noticeTimer;
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -25,7 +24,9 @@ function notify(message, error = false) {
 }
 
 async function api(path, method = 'GET', body) {
-  const response = await fetch(apiBase + path, {
+  const url = new URL(location.pathname, location.origin);
+  url.searchParams.set('api', path);
+  const response = await fetch(url, {
     method, cache: 'no-store', credentials: 'same-origin',
     ...(method === 'GET' ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }),
   });

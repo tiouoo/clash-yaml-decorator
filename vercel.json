@@ -3,16 +3,12 @@
     "api/[token].js": {
       "includeFiles": "src/admin/**",
       "maxDuration": 60
-    },
-    "api/[token]/[...route].js": {
-      "includeFiles": "src/admin/**",
-      "maxDuration": 60
     }
   },
   "rewrites": [
     {
-      "source": "/:token/:path*",
-      "destination": "/api/:token/:path*"
+      "source": "/:token",
+      "destination": "/api/:token"
     }
   ]
 }

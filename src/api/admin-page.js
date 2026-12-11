@@ -6,7 +6,7 @@ const adminDirectory = fileURLToPath(new URL('../admin/', import.meta.url));
 const assets = { js: ['script.js', 'text/javascript; charset=utf-8'], css: ['styles.css', 'text/css; charset=utf-8'] };
 
 export function adminPage(token) {
-  const html = readFileSync(adminDirectory + 'index.html', 'utf8').replaceAll('__ASSET_BASE__', '/' + token + '/_assets');
+  const html = readFileSync(adminDirectory + 'index.html', 'utf8').replaceAll('__ASSET_BASE__', '/' + token);
   return respond(html, 200, {
     'Content-Type': 'text/html; charset=utf-8',
     'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; font-src 'self' http://cdn.chilo.top; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
