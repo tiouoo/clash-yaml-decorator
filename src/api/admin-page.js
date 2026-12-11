@@ -9,7 +9,7 @@ export function adminPage(token) {
   const html = readFileSync(adminDirectory + 'index.html', 'utf8').replaceAll('__ASSET_BASE__', '/' + token);
   return respond(html, 200, {
     'Content-Type': 'text/html; charset=utf-8',
-    'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; font-src 'self' http://cdn.chilo.top; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+    'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; font-src 'self' https://cdn.chilo.top; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
     'X-Frame-Options': 'DENY',
   });
 }
