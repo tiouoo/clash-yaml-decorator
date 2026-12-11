@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@hono/vercel':
+        specifier: 1.0.1
+        version: 1.0.1(hono@4.13.24)
       '@libsql/client':
         specifier: ^0.18.0
         version: 0.18.0
@@ -29,6 +32,12 @@ packages:
     engines: {node: '>=20'}
     peerDependencies:
       hono: ^4 || ^5.0.0-0
+
+  '@hono/vercel@1.0.1':
+    resolution: {integrity: sha512-2g9P7VOHB7k99t20vZd6Mv8Pvq/PwgTYI29NBgDPohUy4KNceylHW7hCSrD7Q8XrbFo0p+Na2ScymTFDCRX3Uw==}
+    engines: {node: '>=16.9.0'}
+    peerDependencies:
+      hono: '>=4.13.9 || ^5.0.0-0'
 
   '@libsql/client@0.18.0':
     resolution: {integrity: sha512-zMCCo58vv7w27j7+cnt/GW+X6/Rih6cHZ86PKi0AxCMOqMfrVgG9OZ5lW2bDMJhSeOjsv2szH2nJF3A9l36UmA==}
@@ -138,6 +147,10 @@ packages:
 snapshots:
 
   '@hono/node-server@2.1.11(hono@4.13.24)':
+    dependencies:
+      hono: 4.13.24
+
+  '@hono/vercel@1.0.1(hono@4.13.24)':
     dependencies:
       hono: 4.13.24
 

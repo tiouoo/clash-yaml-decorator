@@ -1,5 +1,5 @@
 {
-  "name": "clash-subscription-manager",
+  "name": "clash-yaml-decorator",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -8,10 +8,10 @@
   },
   "scripts": {
     "db:init": "node --env-file=.env scripts/init-db.js",
-    "dev": "node --env-file=.env scripts/dev.js",
-    "test": "node --test"
+    "dev": "node --env-file=.env scripts/dev.js"
   },
   "dependencies": {
+    "@hono/vercel": "1.0.1",
     "@libsql/client": "^0.18.0",
     "hono": "^4.13.24",
     "yaml": "^2.5.0"
