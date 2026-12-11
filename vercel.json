@@ -1,6 +1,10 @@
 {
   "functions": {
-    "api/[...route].js": {
+    "api/[token].js": {
+      "includeFiles": "src/admin/**",
+      "maxDuration": 60
+    },
+    "api/[token]/[...route].js": {
       "includeFiles": "src/admin/**",
       "maxDuration": 60
     }
