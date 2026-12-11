@@ -1,16 +1,3 @@
-export const CONFIG = {
-  databaseTimeoutMs: 12000,
-  pathTokenBytes: 18,
-  maxRequestBytes: 1024 * 1024,
-  maxUpstreamBytes: 8 * 1024 * 1024,
-  builtinTargets: ['DIRECT', 'REJECT', 'REJECT-DROP', 'PASS', 'COMPATIBLE'],
-  ruleTypes: [
-    'DOMAIN', 'DOMAIN-SUFFIX', 'DOMAIN-KEYWORD', 'DOMAIN-WILDCARD', 'DOMAIN-REGEX',
-    'IP-CIDR', 'IP-CIDR6', 'IP-ASN', 'GEOIP', 'GEOSITE', 'SRC-IP-CIDR',
-    'SRC-PORT', 'DST-PORT', 'PROCESS-NAME', 'PROCESS-PATH', 'NETWORK', 'MATCH',
-  ],
-};
-
 function required(env, name) {
   const value = env[name]?.trim();
   if (!value) throw new Error('Missing environment variable: ' + name);

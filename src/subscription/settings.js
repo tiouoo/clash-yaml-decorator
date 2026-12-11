@@ -1,4 +1,4 @@
-import { HttpError } from './http.js';
+import { HttpError } from '../shared/http-error.js';
 
 const key = 'subscription_config';
 const defaults = {

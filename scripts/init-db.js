@@ -1,5 +1,6 @@
 import { readPublicOrigin } from '../src/config.js';
-import { connect, initialize } from '../src/db.js';
+import { connect } from '../src/database/client.js';
+import { initialize } from '../src/database/initialize.js';
 
 let client;
 try {

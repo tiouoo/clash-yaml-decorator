@@ -1,9 +1,12 @@
 import { parse, stringify } from 'yaml';
-import { CONFIG } from './config.js';
-import { HttpError, readText } from './http.js';
+import { snapshot } from '../clash/catalog.js';
+import { builtinTargets } from '../clash/constants.js';
+import { HttpError } from '../shared/http-error.js';
+import { readText } from '../shared/read-text.js';
 import { normalizeNodeName } from './node-names.js';
 import { readSubscriptionSettings } from './settings.js';
-import { snapshot } from './store.js';
+
+const maxUpstreamBytes = 8 * 1024 * 1024;
 
 async function requestUpstream({ url, userAgent, timeoutMs }, fetchUpstream) {
   const response = await fetchUpstream(url, {
@@ -57,7 +60,7 @@ export async function buildSubscription(client, fetchUpstream = fetch) {
   let response;
   try {
     response = await requestUpstream(settings, fetchUpstream);
-    upstream = parse(await readText(response.body, CONFIG.maxUpstreamBytes, 502));
+    upstream = parse(await readText(response.body, maxUpstreamBytes, 502));
   } catch {
     throw new HttpError(502, '上游订阅获取失败或格式错误');
   }
@@ -66,7 +69,7 @@ export async function buildSubscription(client, fetchUpstream = fetch) {
   }
 
   const { groups, rules: stored } = await snapshot(client);
-  const names = new Set([...CONFIG.builtinTargets, ...groups.map((g) => g.name)]);
+  const names = new Set([...builtinTargets, ...groups.map((g) => g.name)]);
   const renamed = new Map();
   const proxies = upstream.proxies.map((node) => {
     if (!node || typeof node.name !== 'string' || !node.name.trim() || !node.type || !node.server) {

@@ -1,0 +1,7 @@
+export const builtinTargets = ['DIRECT', 'REJECT', 'REJECT-DROP', 'PASS', 'COMPATIBLE'];
+
+export const ruleTypes = [
+  'DOMAIN', 'DOMAIN-SUFFIX', 'DOMAIN-KEYWORD', 'DOMAIN-WILDCARD', 'DOMAIN-REGEX',
+  'IP-CIDR', 'IP-CIDR6', 'IP-ASN', 'GEOIP', 'GEOSITE', 'SRC-IP-CIDR',
+  'SRC-PORT', 'DST-PORT', 'PROCESS-NAME', 'PROCESS-PATH', 'NETWORK', 'MATCH',
+];
