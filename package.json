@@ -1,0 +1,22 @@
+{
+  "name": "clash-subscription-manager",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "db:init": "node --env-file-if-exists=.env.local scripts/init-db.js",
+    "dev": "node --env-file-if-exists=.env.local scripts/dev.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "hono": "^4.13.24",
+    "yaml": "^2.5.0"
+  },
+  "devDependencies": {
+    "@hono/node-server": "^2.1.11"
+  }
+}
