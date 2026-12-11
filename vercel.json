@@ -11,8 +11,8 @@
   },
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/api/$1"
+      "source": "/:token/:path*",
+      "destination": "/api/:token/:path*"
     }
   ]
 }
