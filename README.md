@@ -4,16 +4,17 @@
 
 ## 本地运行
 
-使用 Node.js 22 和 pnpm。将 `.env.example` 复制为 `.env.local`，填写上游订阅地址后执行：
+使用 Node.js 22 和 pnpm。将 `.env.example` 复制为 `.env.local`，按需填写数据库连接后执行：
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm run db:init
 pnpm dev
-pnpm test
 ```
 
 `db:init` 在新数据库中生成两个随机入口，并在终端显示管理链接和订阅链接。可重复运行以查询当前链接，规则、策略组和已轮换的入口会保留。两个入口的路径均包含访问令牌，可在管理页分别重置。
+
+打开管理链接，进入 **订阅设置**，填入上游订阅 URL。也可在此修改 User-Agent、节点名前缀、请求超时、每页规则数、下载文件名和 Clash 基础配置。设置保存在数据库，保存后下次请求即生效。节点名前缀用逗号分隔，例如 `Premium,Standard`。
 
 ## 环境变量
 
@@ -21,18 +22,16 @@ pnpm test
 | --- | --- |
 | `DATABASE_URL` | 本地可用 `file:local.db`，Vercel 使用持久化的远程 libSQL / Turso 地址。 |
 | `DATABASE_AUTH_TOKEN` | 远程数据库的读写凭证。 |
-| `UPSTREAM_URL` | 返回 Clash YAML 的上游订阅地址。 |
-| `UPSTREAM_USER_AGENT` | 可选，上游请求的 User-Agent，默认 `Clash`。 |
-| `NODE_NAME_PREFIXES` | 可选，逗号分隔的供应商前缀。例如设为 `Premium,Standard` 时，`Premium ｜ London` 会变成 `London`。 |
 | `PUBLIC_ORIGIN` | 可选，供 `db:init` 拼接入口链接。默认 `http://localhost:3000`。 |
 
 ## 部署到 Vercel
 
 1. 用目标远程数据库配置在本地运行一次 `pnpm run db:init`。查询生产入口时，将 `PUBLIC_ORIGIN` 设为生产域名。
 2. 在 Vercel 导入仓库，使用 Hono 框架预设和 Node.js 22。Vercel 会加载 `src/index.js` 的默认导出。
-3. 在 Vercel 的项目设置中配置数据库地址、数据库令牌和上游订阅地址，按需配置 User-Agent 和节点名前缀，然后部署。
+3. 在 Vercel 的项目设置中配置 `DATABASE_URL` 和 `DATABASE_AUTH_TOKEN`，然后部署。
+4. 打开管理链接，在 **订阅设置** 中保存该数据库的上游配置。
 
-Clash 的基础参数在 `src/config.js` 的 `CONFIG.baseConfig` 中。默认关闭局域网访问，混合端口为 `7890`。
+Clash 基础配置默认关闭局域网访问，混合端口为 `7890`。升级已有部署时，可在管理页保存原上游 URL、User-Agent 和节点名前缀，然后删除旧的上游相关环境变量。
 
 ## 可复用函数
 
@@ -40,6 +39,7 @@ Clash 的基础参数在 `src/config.js` 的 `CONFIG.baseConfig` 中。默认关
 | --- | --- |
 | `createApp({ env, database, fetchUpstream })` | 创建 Hono 应用。数据库工厂和上游 fetch 可按需注入。 |
 | `normalizeNodeName(name, prefixes)` | 去掉节点名开头的 Emoji 和指定的字面前缀。 |
-| `buildSubscription(client, env, fetchUpstream)` | 将上游节点和数据库规则合成为 Clash YAML，返回 `{ yaml, headers }`。 |
-| `readSubscriptionInfo(env, fetchUpstream)` | 读取上游响应头中的流量、到期时间和刷新间隔。 |
+| `readSubscriptionSettings(client)` | 读出数据库中的订阅设置。 |
+| `buildSubscription(client, fetchUpstream)` | 按数据库配置合成 Clash YAML，返回 `{ yaml, headers, fileName }`。 |
+| `readSubscriptionInfo(client, fetchUpstream)` | 从数据库读取上游配置，并获取流量、到期时间和刷新间隔。 |
 | `initialize(client)` | 初始化数据库并返回当前管理入口和订阅入口的路径令牌。 |

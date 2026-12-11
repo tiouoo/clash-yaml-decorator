@@ -1,13 +1,14 @@
 import { parse, stringify } from 'yaml';
-import { CONFIG, readSubscriptionConfig } from './config.js';
+import { CONFIG } from './config.js';
 import { HttpError, readText } from './http.js';
 import { normalizeNodeName } from './node-names.js';
+import { readSubscriptionSettings } from './settings.js';
 import { snapshot } from './store.js';
 
-async function requestUpstream({ url, userAgent }, fetchUpstream) {
+async function requestUpstream({ url, userAgent, timeoutMs }, fetchUpstream) {
   const response = await fetchUpstream(url, {
     headers: { 'User-Agent': userAgent },
-    signal: AbortSignal.timeout(CONFIG.upstreamTimeoutMs),
+    signal: AbortSignal.timeout(timeoutMs),
     cache: 'no-store',
   });
   if (!response.ok) {
@@ -17,10 +18,17 @@ async function requestUpstream({ url, userAgent }, fetchUpstream) {
   return response;
 }
 
-export async function readSubscriptionInfo(env, fetchUpstream = fetch) {
+async function configuredUpstream(client) {
+  const settings = await readSubscriptionSettings(client);
+  if (!settings.url) throw new HttpError(503, '请先在管理页设置上游订阅地址');
+  return settings;
+}
+
+export async function readSubscriptionInfo(client, fetchUpstream = fetch) {
+  const settings = await configuredUpstream(client);
   let response;
   try {
-    response = await requestUpstream(readSubscriptionConfig(env), fetchUpstream);
+    response = await requestUpstream(settings, fetchUpstream);
     await response.body?.cancel();
   } catch {
     throw new HttpError(502, '订阅信息暂不可用');
@@ -43,12 +51,11 @@ export async function readSubscriptionInfo(env, fetchUpstream = fetch) {
   return { upload, download, used, remaining, total, expire, updateInterval };
 }
 
-export async function buildSubscription(client, env, fetchUpstream = fetch) {
+export async function buildSubscription(client, fetchUpstream = fetch) {
+  const settings = await configuredUpstream(client);
   let upstream;
   let response;
-  let settings;
   try {
-    settings = readSubscriptionConfig(env);
     response = await requestUpstream(settings, fetchUpstream);
     upstream = parse(await readText(response.body, CONFIG.maxUpstreamBytes, 502));
   } catch {
@@ -90,7 +97,7 @@ export async function buildSubscription(client, env, fetchUpstream = fetch) {
   if (!hasMatch) rules.push('MATCH,DIRECT');
   const nodeNames = proxies.map((node) => node.name);
   const config = {
-    ...CONFIG.baseConfig,
+    ...settings.baseConfig,
     proxies,
     'proxy-groups': groups.map(({ name }) => ({ name, type: 'select', proxies: nodeNames })),
     rules,
@@ -100,5 +107,5 @@ export async function buildSubscription(client, env, fetchUpstream = fetch) {
     const value = response.headers.get(name);
     if (value) headers[name] = value;
   }
-  return { yaml: stringify(config, { lineWidth: 0 }), headers };
+  return { yaml: stringify(config, { lineWidth: 0 }), headers, fileName: settings.fileName };
 }

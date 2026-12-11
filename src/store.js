@@ -1,6 +1,7 @@
 import { CONFIG } from './config.js';
 import { randomPath, readPaths, transaction } from './db.js';
 import { HttpError } from './http.js';
+import { writeSubscriptionSettings } from './settings.js';
 
 const RULE_ORDER = "ORDER BY (rule_type = 'MATCH'), sort_order, id";
 
@@ -83,6 +84,11 @@ export async function mutate(client, admin, route, method, body) {
   return transaction(client, 'write', async (db) => {
     const paths = await readPaths(db);
     if (paths.admin !== admin) throw new HttpError(404, '入口链接已失效');
+
+    if (route === 'subscription-settings' && method === 'PATCH') {
+      await writeSubscriptionSettings(db, body);
+      return { saved: true };
+    }
 
     if (/^reset\/(admin|proxy)$/.test(route) && method === 'POST') {
       const type = route.slice(6);

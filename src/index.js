@@ -4,6 +4,7 @@ import { adminHtml } from './admin-ui.js';
 import { CONFIG } from './config.js';
 import { connect, readPaths } from './db.js';
 import { HttpError, json, readText, respond } from './http.js';
+import { readSubscriptionSettings } from './settings.js';
 import { mutate, snapshot } from './store.js';
 import { buildSubscription, readSubscriptionInfo } from './subscription.js';
 
@@ -59,14 +60,16 @@ export function createApp({ env = process.env, database = connect, fetchUpstream
   async function adminApi(client, paths, route, request, origin) {
     if (request.method === 'GET') {
       if (route === 'state') {
+        const { pageSize } = await readSubscriptionSettings(client);
         return json({
           ...await snapshot(client),
           links: { adminUrl: origin + '/' + paths.admin, proxyUrl: origin + '/' + paths.proxy },
-          meta: { pageSize: CONFIG.pageSize, ruleTypes: CONFIG.ruleTypes, builtinTargets: CONFIG.builtinTargets },
+          meta: { pageSize, ruleTypes: CONFIG.ruleTypes, builtinTargets: CONFIG.builtinTargets },
         });
       }
-      if (route === 'preview') return respond((await buildSubscription(client, env, fetchUpstream)).yaml);
-      if (route === 'subscription-info') return json(await readSubscriptionInfo(env, fetchUpstream));
+      if (route === 'subscription-settings') return json(await readSubscriptionSettings(client));
+      if (route === 'preview') return respond((await buildSubscription(client, fetchUpstream)).yaml);
+      if (route === 'subscription-info') return json(await readSubscriptionInfo(client, fetchUpstream));
     }
     if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method)) {
       throw new HttpError(405, '不支持的请求方式');
@@ -104,10 +107,10 @@ export function createApp({ env = process.env, database = connect, fetchUpstream
       if (!['GET', 'HEAD'].includes(request.method)) throw new HttpError(405, '不支持的请求方式');
       if (admin) return adminPage();
 
-      const { yaml, headers } = await buildSubscription(client, env, fetchUpstream);
+      const { yaml, headers, fileName } = await buildSubscription(client, fetchUpstream);
       return respond(yaml, 200, { ...headers,
         'Content-Type': 'application/octet-stream; charset=utf-8',
-        'Content-Disposition': 'attachment; filename="' + CONFIG.configFileName + '"',
+        'Content-Disposition': 'attachment; filename="' + fileName + '"',
       });
     } finally {
       client?.close();

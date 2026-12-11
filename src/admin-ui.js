@@ -16,7 +16,7 @@ ${adminStyles}
 <main class="proxy-page" aria-label="代理装饰配置">
   <div class="page-heading">
     <div class="actions">
-      <button id="refresh">刷新</button><button id="preview">配置预览</button><button id="theme" type="button">切换主题</button>
+      <button id="refresh">刷新</button><button id="preview">配置预览</button><button id="settings">订阅设置</button><button id="theme" type="button">切换主题</button>
       <span class="muted" id="status" role="status">加载中…</span>
     </div>
   </div>
@@ -76,6 +76,19 @@ ${adminStyles}
 <dialog id="importDialog"><form id="importForm"><h2>批量添加</h2><div class="fields"><label class="field">类型<select name="rule_type" id="importType"></select></label><label class="field">目标分组<select name="target" id="importTarget"></select></label><label class="field full">规则值<textarea name="text" required placeholder="example.com&#10;example.org"></textarea></label></div><p class="help">每行一条规则值，重复项自动跳过。</p><div class="footer"><button type="button" data-close="importDialog">取消</button><button type="submit" class="primary">添加</button></div></form></dialog>
 <dialog id="groupDialog" aria-labelledby="groupTitle"><form id="groupForm"><h2 id="groupTitle">添加分组</h2><input type="hidden" name="id"><div class="fields"><label class="field full">分组名称<input name="name" maxlength="64" required></label></div><div class="footer"><button type="button" data-close="groupDialog">取消</button><button type="submit" class="primary">保存分组</button></div></form></dialog>
 <dialog id="previewDialog" class="wide"><h2>配置预览</h2><pre id="yaml"></pre><div class="footer"><button data-close="previewDialog">关闭</button></div></dialog>
+<dialog id="settingsDialog" aria-labelledby="settingsTitle"><form id="settingsForm" autocomplete="off">
+  <h2 id="settingsTitle">订阅设置</h2>
+  <div class="fields">
+    <label class="field full">上游订阅 URL<input name="url" type="password" maxlength="4096" spellcheck="false"></label>
+    <label class="field full">User-Agent<input name="userAgent" maxlength="256"></label>
+    <label class="field full">节点名前缀<input name="nodeNamePrefixes" placeholder="Premium,Standard"></label>
+    <label class="field">请求超时（毫秒）<input name="timeoutMs" type="number" min="1000" max="60000" required></label>
+    <label class="field">每页规则数<input name="pageSize" type="number" min="1" max="200" required></label>
+    <label class="field full">下载文件名<input name="fileName" maxlength="85" required></label>
+    <label class="field full">Clash 基础配置（JSON）<textarea name="baseConfig" maxlength="32768" rows="8" spellcheck="false" required></textarea></label>
+  </div>
+  <div class="footer"><button type="button" data-close="settingsDialog">取消</button><button type="submit" class="primary">保存</button></div>
+</form></dialog>
 <div id="notice" class="notice" role="alert" hidden></div>
 <script nonce="${nonce}">
 const $ = (id) => document.getElementById(id);
@@ -264,6 +277,36 @@ $('preview').addEventListener('click', (e) => perform(async () => {
   $('yaml').textContent = await api('preview');
   $('previewDialog').showModal();
 }, e.currentTarget));
+$('settings').addEventListener('click', (e) => perform(async () => {
+  const form = $('settingsForm');
+  const settings = await api('subscription-settings');
+  for (const name of ['url', 'userAgent', 'timeoutMs', 'pageSize', 'fileName']) {
+    element(form, name).value = settings[name];
+  }
+  element(form, 'nodeNamePrefixes').value = settings.nodeNamePrefixes.join(', ');
+  element(form, 'baseConfig').value = JSON.stringify(settings.baseConfig, null, 2);
+  $('settingsDialog').showModal();
+}, e.currentTarget));
+$('settingsForm').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  perform(async () => {
+    const values = Object.fromEntries(new FormData(form));
+    let baseConfig;
+    try { baseConfig = JSON.parse(values.baseConfig); } catch { throw new Error('Clash 基础配置的 JSON 格式不正确'); }
+    await api('subscription-settings', 'PATCH', {
+      ...values,
+      nodeNamePrefixes: values.nodeNamePrefixes.split(','),
+      timeoutMs: Number(values.timeoutMs),
+      pageSize: Number(values.pageSize),
+      baseConfig,
+    });
+    $('settingsDialog').close();
+    await refresh();
+    notify('订阅设置已保存');
+  }, event.submitter);
+});
+$('settingsDialog').addEventListener('close', () => $('settingsForm').reset());
 $('openProxy').addEventListener('click', () => { if (state.links.proxyUrl) location.assign(state.links.proxyUrl); });
 $('import').addEventListener('click', () => { $('importForm').reset(); $('importType').value = 'DOMAIN-SUFFIX'; $('importDialog').showModal(); });
 for (const id of ['search', 'filterTarget', 'filterEnabled']) $(id).addEventListener(id === 'search' ? 'input' : 'change', () => { page = 1; renderRules(); });

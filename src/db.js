@@ -1,5 +1,6 @@
 import { createClient } from '@libsql/client';
 import { CONFIG, readDatabaseConfig } from './config.js';
+import { initializeSubscriptionSettings } from './settings.js';
 
 export function connect(env) {
   return createClient({
@@ -75,6 +76,7 @@ export async function initialize(client) {
       paths[key] = path;
     }
 
+    await initializeSubscriptionSettings(tx);
     return readPaths(tx);
   });
 }

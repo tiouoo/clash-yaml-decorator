@@ -1,17 +1,6 @@
 export const CONFIG = {
   databaseTimeoutMs: 12000,
-  upstreamTimeoutMs: 15000,
   pathTokenBytes: 18,
-
-  configFileName: 'clash.yaml',
-  baseConfig: {
-    'allow-lan': false,
-    'log-level': 'warning',
-    'mixed-port': 7890,
-    mode: 'rule',
-  },
-
-  pageSize: 50,
   maxRequestBytes: 1024 * 1024,
   maxUpstreamBytes: 8 * 1024 * 1024,
   builtinTargets: ['DIRECT', 'REJECT', 'REJECT-DROP', 'PASS', 'COMPATIBLE'],
@@ -33,19 +22,6 @@ export function readDatabaseConfig(env) {
   return {
     url,
     authToken: url.startsWith('file:') ? undefined : required(env, 'DATABASE_AUTH_TOKEN'),
-  };
-}
-
-export function readSubscriptionConfig(env) {
-  const value = required(env, 'UPSTREAM_URL');
-  const url = URL.parse(value);
-  if (!url || !['http:', 'https:'].includes(url.protocol)) {
-    throw new Error('UPSTREAM_URL must be an HTTP(S) URL');
-  }
-  return {
-    url: value,
-    userAgent: env.UPSTREAM_USER_AGENT?.trim() || 'Clash',
-    nodeNamePrefixes: env.NODE_NAME_PREFIXES?.split(',').map((prefix) => prefix.trim()).filter(Boolean) ?? [],
   };
 }
 
