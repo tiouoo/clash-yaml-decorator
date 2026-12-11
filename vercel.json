@@ -1,6 +1,6 @@
 {
   "functions": {
-    "api/[[...route]].js": {
+    "api/[...route].js": {
       "includeFiles": "src/admin/**",
       "maxDuration": 60
     }
